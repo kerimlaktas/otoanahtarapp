@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gönderi Kütüphanesi</title>
+<style>
+  :root{
+    --paper:#0E1118;
+    --card:#171B25;
+    --card-soft:#202634;
+    --ink:#F7F2E8;
+    --ink-soft:#B7AD9F;
+    --line:#2B3242;
+    --accent:#C7A667;
+    --accent-strong:#E2C481;
+    --danger:#F87171;
+    --shadow:rgba(0,0,0,.34);
+    --font-display:Georgia, 'Times New Roman', serif;
+    --font-body:Georgia, 'Times New Roman', serif;
+    --font-mono:Georgia, 'Times New Roman', serif;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(circle at 20% -10%, rgba(199,166,103,.20), transparent 34%),
+      linear-gradient(180deg, #151925 0, var(--paper) 280px, var(--paper) 100%);
+    color:var(--ink);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    -webkit-touch-callout:none;
+    user-select:none;
+    min-height:100vh;
+  }
+  body.menu-open{ overflow:hidden; }
+  button{ font:inherit; }
+  img{ max-width:100%; display:block; }
+  input, textarea{ user-select:text; -webkit-touch-callout:default; }
+  button, label, .card, .btn, .cbtn{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  [hidden]{ display:none !important; }
+
+  .app{ max-width:1180px; margin:0 auto; padding:calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom)); }
+
+  .topbar{
+    position:sticky; top:0; z-index:45; margin:calc(-16px - env(safe-area-inset-top)) -16px 18px;
+    padding:calc(16px + env(safe-area-inset-top)) 16px 12px;
+    display:grid; grid-template-columns:48px 1fr auto; align-items:start; gap:12px;
+    background:linear-gradient(180deg, rgba(14,17,24,.98), rgba(14,17,24,.90));
+    border-bottom:1px solid rgba(255,255,255,.08); backdrop-filter:blur(14px);
+    box-shadow:0 12px 26px rgba(0,0,0,.18);
+  }
+  .menu-toggle{
+    width:46px; height:46px; border-radius:999px; border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.07); color:var(--ink); display:flex; align-items:center; justify-content:center;
+    font-size:22px; cursor:pointer; box-shadow:0 12px 28px var(--shadow);
+    transition:transform .22s ease, background .22s ease, border-color .22s ease;
+  }
+  .top-actions{ display:flex; gap:8px; align-items:center; padding-top:1px; }
+  .icon-btn{
+    width:42px; height:42px; border-radius:999px; border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.07); color:var(--ink); display:flex; align-items:center; justify-content:center;
+    font:700 24px/1 Georgia, 'Times New Roman', serif; cursor:pointer; box-shadow:0 10px 22px rgba(0,0,0,.22);
+    transition:transform .2s ease, background .2s ease, border-color .2s ease, opacity .2s ease;
+  }
+  .icon-btn:hover{ background:rgba(255,255,255,.11); border-color:rgba(199,166,103,.48); }
+  .icon-btn:active{ transform:scale(.94); }
+  .menu-toggle:active{ transform:scale(.96); }
+  .icn{ display:inline-flex; align-items:center; justify-content:center; line-height:0; }
+  .icn svg{ display:block; }
+  .menu-toggle, .icon-btn, .side-close, .modal-close, .lightbox-close{ font-size:0; }
+  .menu-toggle .icn svg, .icon-btn .icn svg{ width:20px; height:20px; }
+  .side-close .icn svg, .modal-close .icn svg, .lightbox-close .icn svg{ width:17px; height:17px; }
+  .eyebrow{ font-family:var(--font-body); font-size:13px; font-style:italic; letter-spacing:.08em; color:var(--accent-strong); text-transform:none; }
+  h1.title{ font-family:var(--font-display); font-style:italic; font-weight:700; font-size:clamp(32px,8vw,46px); color:var(--ink); margin:4px 0 0; letter-spacing:0; transition:padding-left .25s ease, border-color .25s ease, color .25s ease; }
+
+  .controls{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:18px; padding:14px; border:1px solid rgba(255,255,255,.10); border-radius:12px; background:rgba(23,27,37,.84); box-shadow:0 18px 40px var(--shadow); backdrop-filter:blur(16px); transition:transform .22s ease, border-color .22s ease; }
+  .search-wrap{ flex:1; min-width:220px; display:flex; flex-direction:column; }
+  .search-wrap label{ font-family:var(--font-body); font-size:15px; font-style:italic; color:var(--ink-soft); margin-bottom:8px; }
+  .search-field{ position:relative; display:flex; align-items:stretch; }
+  .search-field-icon{ position:absolute; left:15px; top:0; bottom:0; display:flex; align-items:center; color:var(--ink-soft); pointer-events:none; transition:color .18s ease; }
+  #searchInput{ border:1px solid rgba(255,255,255,.12); border-radius:10px; background:#0F131D; font-family:var(--font-body); font-style:italic; font-size:19px; color:var(--ink); padding:14px 40px 14px 44px; min-height:50px; width:100%; }
+  #searchInput:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(199,166,103,.18); }
+  #searchInput:focus ~ .search-field-icon{ color:var(--accent); }
+  .search-clear{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%;
+    border:none; background:rgba(255,255,255,.08); color:var(--ink-soft); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:background .15s ease, color .15s ease;
+  }
+  .search-clear:hover{ background:rgba(199,166,103,.18); color:var(--accent-strong); }
+  .search-clear[hidden]{ display:none !important; }
+  .count{ font-family:var(--font-body); font-size:15px; font-style:italic; color:var(--ink-soft); white-space:nowrap; padding-bottom:10px; }
+  .actions-right{ display:flex; flex-direction:column; gap:10px; align-items:stretch; }
+  .side-scrim{
+    position:fixed; inset:0; background:rgba(0,0,0,.54); backdrop-filter:blur(2px); z-index:70;
+    opacity:0; pointer-events:none; transition:opacity .24s ease;
+  }
+  .side-menu{
+    position:fixed; top:0; bottom:0; left:0; width:min(82vw, 330px); z-index:80;
+    padding:calc(24px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(17,21,31,.96); border-right:1px solid rgba(255,255,255,.10);
+    box-shadow:24px 0 60px rgba(0,0,0,.42); transform:translateX(-105%);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1); display:flex; flex-direction:column; gap:18px;
+  }
+  body.menu-open .side-scrim{ opacity:1; pointer-events:auto; }
+  body.menu-open .side-menu{ transform:translateX(0); }
+  .side-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.10); }
+  .side-kicker{ color:var(--accent-strong); font-style:italic; font-size:14px; }
+  .side-title{ color:var(--ink); font-size:25px; font-style:italic; font-weight:700; margin-top:2px; }
+  .side-close{ width:38px; height:38px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:var(--ink); display:flex; align-items:center; justify-content:center; transition:background .18s ease, border-color .18s ease; }
+  .side-close:hover{ background:rgba(255,255,255,.11); border-color:rgba(199,166,103,.42); }
+
+  .btn{
+    font-family:var(--font-body); font-size:13px; font-weight:650; letter-spacing:0; text-transform:none;
+    padding:12px 14px; min-height:46px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:var(--ink);
+    cursor:pointer; transition:transform .22s ease, background .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease; margin:0;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px; text-align:center; white-space:nowrap;
+  }
+  .btn:hover{ transform:translateY(-1px); border-color:rgba(199,166,103,.55); box-shadow:0 12px 24px var(--shadow); }
+  .btn:active{ transform:scale(.97); }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.primary:hover{ background:var(--accent-strong); border-color:var(--accent-strong); }
+  .btn.primary.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
+  .btn.ghost{ border-color:rgba(255,255,255,.12); color:var(--ink); }
+  .btn.ghost:hover{ border-color:rgba(199,166,103,.55); color:var(--ink); background:rgba(255,255,255,.10); }
+  .btn.danger{ color:var(--danger); }
+  .btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .empty{ text-align:center; padding:80px 20px; font-family:var(--font-body); color:var(--ink-soft); font-size:15px; }
+  .empty::before{ content:'—'; display:block; font-family:var(--font-display); font-style:italic; font-size:30px; color:var(--line); margin-bottom:10px; }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:12px; }
+  .grid > *{ animation:itemIn .28s ease both; }
+  @keyframes itemIn{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:translateY(0); } }
+  .card{
+    background:linear-gradient(180deg, #1B2130, #151A25); border:1px solid rgba(255,255,255,.10); border-radius:12px; padding:16px 16px 10px;
+    position:relative; display:flex; flex-direction:column; cursor:pointer;
+    box-shadow:0 14px 34px var(--shadow);
+    transition:transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease, border-color .24s ease, opacity .22s ease;
+  }
+  .card:hover{ transform:translateY(-3px); box-shadow:0 20px 40px rgba(0,0,0,.38); border-color:rgba(199,166,103,.38); }
+  .card:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  .card.tagged{ border-left:4px solid var(--folder-color, var(--line)); }
+  .card.folder-toned{
+    background:var(--folder-color);
+    border-color:rgba(255,255,255,.18);
+    color:#fff;
+    box-shadow:0 12px 26px rgba(16,24,40,.16);
+  }
+  .card.folder-toned .card-no,
+  .card.folder-toned .folder-count,
+  .card.folder-toned .cbtn,
+  .card.folder-toned .card-body{ color:rgba(255,255,255,.92); }
+  .card.folder-toned .folder-name{ color:#fff; }
+  .card.folder-toned .card-foot{ border-top-color:rgba(255,255,255,.22); }
+  .card.folder-toned .divider{ background:rgba(255,255,255,.22); }
+  .card.folder-toned .meta-pill{ background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.22); }
+  .card.folder-toned .card-fold{ background:rgba(255,255,255,.22); }
+  .card-fold{
+    position:absolute; top:0; right:0; width:26px; height:26px;
+    background:var(--line); clip-path:polygon(100% 0, 0 0, 100% 100%);
+    transition:background .18s ease; border-radius:0 6px 0 0;
+  }
+  .card:hover .card-fold{ background:var(--accent); }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .card-no{ font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; color:var(--ink-soft); white-space:nowrap; }
+  .folder-badge{
+    font-family:var(--font-body); font-size:11px; font-weight:800;
+    color:#fff; padding:4px 9px; border-radius:999px; cursor:pointer; white-space:nowrap;
+    max-width:150px; overflow:hidden; text-overflow:ellipsis;
+    background:rgba(0,0,0,.26); text-shadow:0 1px 2px rgba(0,0,0,.35);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  }
+  .card-body{
+    font-family:var(--font-body); font-size:16px; font-style:italic; line-height:1.58; color:var(--ink);
+    white-space:pre-wrap; overflow:hidden; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical;
+    max-height:calc(1.55em * 6); position:relative; word-break:break-word;
+  }
+  .hit-mark{
+    background:#D7FF57; color:#111827; border-radius:4px; padding:0 2px;
+    box-shadow:0 0 0 1px rgba(215,255,87,.35), 0 0 12px rgba(215,255,87,.28);
+    font-style:italic;
+  }
+  .card-media{
+    position:relative; margin:0 -16px 12px; width:calc(100% + 32px); height:190px;
+    overflow:hidden; background:var(--line); flex:none;
+  }
+  .card-media-track{ display:flex; height:100%; transition:transform .35s ease; touch-action:pan-y; }
+  .card-media-slide{ flex:0 0 100%; height:100%; }
+  .card-media-slide img{ width:100%; height:100%; object-fit:cover; display:block; user-select:none; -webkit-user-drag:none; }
+  .card-media-nav{
+    position:absolute; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%;
+    border:none; background:rgba(36,33,29,.45); color:#fff; font-size:15px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0; transition:background .15s ease;
+  }
+  .card-media-nav:hover{ background:rgba(36,33,29,.8); }
+  .card-media-nav.prev{ left:8px; }
+  .card-media-nav.next{ right:8px; }
+  .card-media-zoom{
+    position:absolute; top:8px; right:8px; z-index:2; width:30px; height:30px; border-radius:50%;
+    border:none; background:rgba(36,33,29,.5); color:#fff; font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0; transition:background .15s ease;
+  }
+  .card-media-zoom:hover{ background:rgba(36,33,29,.85); }
+  .card-media-dots{ position:absolute; left:0; right:0; bottom:9px; display:flex; justify-content:center; gap:5px; }
+  .card-media-dot{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.55); transition:background .15s ease, transform .15s ease; }
+  .card-media-dot.active{ background:#fff; transform:scale(1.35); }
+
+  .overlay.lightbox-overlay{ align-items:center; background:rgba(15,13,11,.92); padding:24px; z-index:60; }
+  .lightbox-img{ max-width:92vw; max-height:92vh; object-fit:contain; border-radius:4px; box-shadow:0 25px 60px rgba(0,0,0,.5); }
+  .lightbox-close{
+    position:fixed; top:18px; right:22px; width:38px; height:38px; border-radius:50%;
+    border:none; background:rgba(255,255,255,.14); color:#fff; font-size:22px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:background .15s ease; z-index:2;
+  }
+  .lightbox-close:hover{ background:rgba(255,255,255,.28); }
+  .card-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:10px; }
+  .meta-pill{
+    display:inline-flex; align-items:center; justify-content:center; min-height:24px; padding:4px 9px;
+    border-radius:999px; background:rgba(255,255,255,.08); color:var(--ink); border:1px solid rgba(255,255,255,.12);
+    font-family:var(--font-body); font-style:italic; font-size:13px; font-weight:650; line-height:1;
+  }
+  .meta-pill.link{ background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
+  .card-foot{ display:flex; align-items:center; border-top:1px solid var(--line); margin-top:12px; padding-top:8px; }
+  .cbtn{
+    flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background:none; border:none; cursor:pointer; font-family:var(--font-mono); font-size:11.5px;
+    letter-spacing:.03em; text-transform:uppercase; color:var(--ink-soft); padding:9px 4px; border-radius:6px;
+    transition:color .15s ease, background .15s ease; white-space:nowrap;
+  }
+  .cbtn .icn svg{ width:13px; height:13px; }
+  .cbtn:hover{ color:var(--accent); background:rgba(199,166,103,.10); }
+  .cbtn.danger:hover{ color:var(--danger); background:rgba(248,113,113,.10); }
+  .cbtn:disabled{ opacity:.35; cursor:not-allowed; }
+  .cbtn:disabled:hover{ color:var(--ink-soft); background:none; }
+  .divider{ width:1px; align-self:stretch; background:var(--line); margin:2px 0; }
+
+  .card-head-right{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .relevance-badge{
+    display:inline-flex; align-items:center; gap:4px; font-family:var(--font-mono); font-size:10px;
+    letter-spacing:.05em; text-transform:uppercase; padding:4px 8px; border-radius:999px; white-space:nowrap;
+    background:rgba(255,255,255,.06); color:var(--ink-soft); border:1px solid rgba(255,255,255,.14);
+  }
+  .relevance-badge .icn svg{ width:9px; height:9px; }
+  .relevance-badge.exact{ background:rgba(199,166,103,.20); color:var(--accent-strong); border-color:rgba(199,166,103,.5); }
+  .relevance-badge.high{ background:rgba(52,211,153,.14); color:#6EE7B7; border-color:rgba(52,211,153,.34); }
+  .relevance-badge.mid{ background:rgba(250,204,21,.12); color:#FDE68A; border-color:rgba(250,204,21,.28); }
+  .card.folder-toned .relevance-badge{ background:rgba(0,0,0,.24); color:#fff; border-color:rgba(255,255,255,.28); }
+
+  .folder-card{ padding-top:21px; }
+  .folder-bar{ position:absolute; top:0; left:0; right:0; height:5px; background:var(--folder-color); border-radius:8px 8px 0 0; }
+  .folder-card .card-no{ color:var(--folder-color); font-weight:500; }
+  .folder-name{ font-family:var(--font-display); font-style:italic; font-weight:750; font-size:23px; color:var(--ink); margin:2px 0 4px; }
+  .folder-count{ font-family:var(--font-body); font-style:italic; font-size:15px; color:var(--ink-soft); margin-bottom:2px; }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translate(-50%,12px);
+    background:#F7F2E8; color:#121620; font-family:var(--font-body); font-style:italic; font-size:14px; letter-spacing:0;
+    padding:12px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:opacity .28s ease, transform .28s ease;
+    z-index:100; box-shadow:0 10px 24px rgba(0,0,0,.25); max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .load-more-wrap{ display:flex; justify-content:center; padding:18px 0 4px; }
+  .load-more-wrap[hidden]{ display:none !important; }
+  .load-more-wrap .btn{ min-width:min(100%, 260px); }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.66); backdrop-filter:blur(4px);
+    display:flex; align-items:flex-start; justify-content:center; padding:5vh 16px; z-index:50; overflow-y:auto;
+  }
+  .modal{
+    background:#171B25; width:min(620px,100%); border-radius:14px; border:1px solid rgba(255,255,255,.11);
+    box-shadow:0 24px 70px rgba(0,0,0,.48); padding:28px 28px 24px; position:relative;
+    animation:modalIn .18s ease both;
+  }
+  @keyframes modalIn{ from{ opacity:0; transform:translateY(12px) scale(.985); } to{ opacity:1; transform:translateY(0) scale(1); } }
+  .modal-close{ position:absolute; top:12px; right:14px; width:34px; height:34px; border-radius:999px; background:none; border:none; color:var(--ink-soft); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:color .15s ease, background .15s ease; }
+  .modal-close:hover{ color:var(--accent); background:rgba(255,255,255,.06); }
+  h2.modal-title{ font-family:var(--font-display); font-weight:750; font-size:23px; margin:0 0 20px; padding-right:24px; }
+
+  .field{ margin-bottom:18px; }
+  .field label{ display:block; font-family:var(--font-body); font-style:italic; font-size:15px; color:var(--ink-soft); margin-bottom:7px; }
+  .field label .opt{ text-transform:none; letter-spacing:0; font-family:var(--font-body); font-style:italic; opacity:.75; }
+  textarea, input[type=text], input[type=url]{
+    width:100%; font-family:var(--font-body); font-style:italic; font-size:16px; color:var(--ink); background:#0F131D;
+    border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px 13px; resize:vertical;
+  }
+  textarea:focus, input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(199,166,103,.16); }
+  textarea#textInput{ min-height:120px; line-height:1.5; }
+
+  .upload-zone{
+    border:1.5px dashed var(--line); border-radius:8px; padding:18px; text-align:center; cursor:pointer;
+    color:var(--ink-soft); font-family:var(--font-mono); font-size:12px; letter-spacing:.04em; text-transform:uppercase;
+    transition:border-color .15s, background .15s, color .15s;
+  }
+  .upload-zone:hover, .upload-zone.drag{ border-color:var(--accent); background:rgba(199,166,103,.08); color:var(--accent-strong); }
+  .upload-zone .upload-icon{ display:flex; align-items:center; justify-content:center; margin-bottom:4px; color:var(--ink-soft); }
+  .upload-zone:hover .upload-icon, .upload-zone.drag .upload-icon{ color:var(--accent-strong); }
+  .upload-zone .upload-icon svg{ width:22px; height:22px; }
+
+  .thumbs{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .thumb{ position:relative; width:72px; height:72px; border-radius:4px; overflow:hidden; border:1px solid var(--line); }
+  .thumb img{ width:100%; height:100%; object-fit:cover; }
+  .thumb-remove{
+    position:absolute; top:2px; right:2px; width:18px; height:18px; border-radius:50%;
+    background:rgba(36,33,29,.72); color:#fff; border:none; font-size:12px; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0;
+  }
+  .thumb-remove svg{ width:10px; height:10px; }
+  .thumb-remove:hover{ background:var(--accent); }
+
+  .modal-actions{ display:flex; justify-content:flex-end; gap:10px; margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+  .action-modal{ width:min(440px, 100%); }
+  .action-text{ color:var(--ink-soft); line-height:1.45; margin:0 0 16px; }
+  .action-input{
+    width:100%; min-height:48px; border:1px solid var(--line); border-radius:8px; padding:12px 14px;
+    font:inherit; font-size:16px; background:#0F131D; color:var(--ink);
+  }
+  .action-input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(199,166,103,.16); background:#111723; }
+
+  .detail-text{ font-family:var(--font-body); font-size:15.5px; line-height:1.65; color:var(--ink); white-space:pre-wrap; margin:4px 0 6px; word-break:break-word; }
+  .section-label{ font-family:var(--font-mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); margin:18px 0 4px; border-top:1px dashed var(--line); padding-top:14px; }
+  .muted{ color:var(--ink-soft); font-size:13.5px; font-style:italic; margin:0; }
+  .gallery{ display:flex; flex-wrap:wrap; gap:14px; padding:6px 2px 4px; }
+  .gallery-img{ width:120px; height:120px; object-fit:cover; border-radius:3px; border:1px solid var(--line); box-shadow:0 2px 6px rgba(36,33,29,.15); cursor:zoom-in; transition:transform .15s ease; }
+  .gallery-img:nth-child(odd){ transform:rotate(-2deg); }
+  .gallery-img:nth-child(even){ transform:rotate(1.5deg); }
+  .gallery-img:hover{ transform:rotate(0deg) scale(1.04); position:relative; z-index:2; }
+  .link-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; background:#0F131D; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px 12px; margin-top:4px; }
+  .link-row .link-text{ font-family:var(--font-mono); font-size:12.5px; color:var(--ink-soft); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .detail-footer{ display:flex; justify-content:space-between; align-items:center; margin-top:22px; padding-top:16px; border-top:1px solid var(--line); flex-wrap:wrap; gap:10px; }
+  .detail-footer .left-group{ display:flex; gap:10px; }
+
+  @media (max-width:560px){
+    .app{ padding:calc(16px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom)); }
+    .topbar{ margin:calc(-16px - env(safe-area-inset-top)) -12px 16px; padding:calc(14px + env(safe-area-inset-top)) 12px 10px; grid-template-columns:42px 1fr auto; gap:8px; }
+    .menu-toggle, .icon-btn{ width:40px; height:40px; }
+    h1.title{ font-size:clamp(27px,7vw,36px); }
+    .controls{ padding:10px; gap:10px; }
+    .search-wrap{ min-width:100%; }
+    .actions-right{ margin-left:0; width:100%; }
+    .actions-right .btn{ width:100%; padding-left:10px; padding-right:10px; }
+    .overlay{ align-items:flex-end; padding:16px 10px calc(12px + env(safe-area-inset-bottom)); }
+    .modal{ width:100%; max-height:92vh; padding:22px 18px 18px; border-radius:14px 14px 10px 10px; animation:sheetIn .2s ease both; }
+    @keyframes sheetIn{ from{ opacity:0; transform:translateY(28px); } to{ opacity:1; transform:translateY(0); } }
+    .detail-footer{ flex-direction:column; align-items:stretch; }
+    .detail-footer .left-group{ justify-content:space-between; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="side-scrim" id="sideScrim"></div>
+<nav class="side-menu" id="sideMenu" aria-label="Uygulama menüsü">
+  <div class="side-head">
+    <div>
+      <div class="side-kicker">Kişisel Arşiv</div>
+      <div class="side-title">Menü</div>
+    </div>
+    <button type="button" class="side-close" id="sideCloseBtn" aria-label="Menüyü kapat"><span class="icn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></span></button>
+  </div>
+  <div class="actions-right">
+    <button type="button" class="btn ghost" id="reloadBtn" title="Kayıtlı JSON verisini yeniden yükle">Yenile</button>
+    <button type="button" class="btn ghost" id="exportBtn">Kaydet</button>
+    <label class="btn ghost" for="importInput">JSON Ekle</label>
+    <input type="file" id="importInput" accept="application/json" hidden>
+    <button type="button" class="btn ghost danger" id="removeJsonBtn" title="Eklenen JSON dosyasını kaldır ve gömülü veriye dön">JSON Kaldır</button>
+    <button type="button" class="btn primary" id="newFolderBtn"><span class="icn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Yeni Klasör</span></button>
+    <button type="button" class="btn primary" id="addBtn" hidden><span class="icn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Yeni Kayıt</span></button>
+  </div>
+</nav>
+
+<div class="app">
+  <div class="topbar">
+    <button type="button" class="menu-toggle" id="menuToggleBtn" aria-label="Menüyü aç"><span class="icn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></span></button>
+    <div>
+      <div class="eyebrow" id="eyebrowLabel">Kişisel Arşiv</div>
+      <h1 class="title" id="pageTitle">Gönderi Kütüphanesi</h1>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="homeBtn" aria-label="Ana sayfa"><span class="icn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2 12 4.2l8.5 7"/><path d="M5.7 9.9v9.4a1 1 0 0 0 1 1H9.8v-6a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v6h3.1a1 1 0 0 0 1-1V9.9"/></svg></span></button>
+      <button type="button" class="icon-btn" id="backBtn" aria-label="Geri"><span class="icn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span></button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <label for="searchInput">Ara</label>
+      <div class="search-field">
+        <input type="text" id="searchInput" placeholder="Marka, model, plaka ya da kelime yaz…" autocomplete="off">
+        <span class="search-field-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.3" cy="10.3" r="6.1"/><line x1="15" y1="15" x2="19.5" y2="19.5"/></svg></span>
+        <button type="button" class="search-clear" id="searchClearBtn" aria-label="Aramayı temizle" hidden><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </div>
+    </div>
+    <span class="count" id="countLabel">0 klasör</span>
+  </div>
+
+  <div id="emptyState" class="empty" hidden></div>
+  <div id="grid" class="grid"></div>
+  <div class="load-more-wrap" id="loadMoreWrap" hidden>
+    <button type="button" class="btn ghost" id="loadMoreBtn">Daha fazla göster</button>
+  </div>
+</div>
+
+<!-- FORM MODAL (Yeni Kayıt / Düzenle) -->
+<div class="overlay" id="formOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <button type="button" class="modal-close" id="formCloseBtn" aria-label="Kapat"><span class="icn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></span></button>
+    <h2 class="modal-title" id="formTitle">Yeni Kayıt</h2>
+    <form id="cardForm">
+      <div class="field">
+        <label for="textInput">Gönderi Metni</label>
+        <textarea id="textInput" required placeholder="Gönderinin metnini buraya yaz…"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Gönderi Fotoğrafları <span class="opt">(opsiyonel, birden fazla eklenebilir)</span></label>
+        <div class="upload-zone" id="photoZone">
+          <span class="upload-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span>Fotoğraf ekle veya sürükle</span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden>
+        <div class="thumbs" id="photosThumb"></div>
+      </div>
+
+      <div class="field">
+        <label for="linkInput">Gönderi Linki <span class="opt">(opsiyonel)</span></label>
+        <input type="url" id="linkInput" placeholder="https://…">
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelBtn">Vazgeç</button>
+        <button type="submit" class="btn primary">Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="detailOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailNo">
+    <button type="button" class="modal-close" id="detailCloseBtn" aria-label="Kapat"><span class="icn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></span></button>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <span class="card-no" id="detailNo">NO. 0000</span>
+      <span class="folder-badge" id="detailFolderBadge" hidden></span>
+    </div>
+    <p class="detail-text" id="detailText"></p>
+
+    <div class="section-label">Fotoğraflar</div>
+    <div class="gallery" id="detailPhotos"></div>
+
+    <div id="detailLinkWrap" hidden>
+      <div class="section-label">Link</div>
+      <div class="link-row">
+        <span class="link-text" id="detailLinkText"></span>
+        <button type="button" class="btn ghost" id="detailLinkBtn" style="padding:6px 14px;"><span class="icn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6-6"/><path d="M13 5.5 15 3.6a3.4 3.4 0 0 1 4.8 4.8L17.9 10.3"/><path d="M11 18.5 9 20.4a3.4 3.4 0 0 1-4.8-4.8L6.1 13.7"/></svg></span><span>Linke git</span></button>
+      </div>
+    </div>
+
+    <div class="detail-footer">
+      <div class="left-group">
+        <button type="button" class="btn ghost" id="detailEditBtn"><span class="icn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.4-10.4a2 2 0 0 0 0-2.83l-1.17-1.17a2 2 0 0 0-2.83 0L4 16v4Z"/><path d="M13.3 6.7l4 4"/></svg></span><span>Düzenle</span></button>
+        <button type="button" class="btn ghost" id="detailDeleteBtn"><span class="icn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/></svg></span><span>Sil</span></button>
+      </div>
+      <button type="button" class="btn" id="detailDoneBtn">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOTOĞRAF LIGHTBOX (büyütülmüş/orijinal görsel) -->
+<div class="overlay lightbox-overlay" id="imageLightbox" hidden>
+  <button type="button" class="lightbox-close" id="lightboxCloseBtn" aria-label="Kapat"><span class="icn"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></span></button>
+  <img class="lightbox-img" id="lightboxImg" alt="Büyütülmüş fotoğraf">
+</div>
+
+<div class="overlay" id="actionOverlay" hidden>
+  <div class="modal action-modal" role="dialog" aria-modal="true" aria-labelledby="actionTitle">
+    <h2 class="modal-title" id="actionTitle">Başlık</h2>
+    <p class="action-text" id="actionText"></p>
+    <input class="action-input" id="actionInput" type="text" hidden>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" id="actionCancelBtn">Vazgeç</button>
+      <button type="button" class="btn primary" id="actionOkBtn">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============================================================
+  // VERİ KATMANI
+  // Mobilde arşiv önce uygulamaya gömülü archive.json'dan okunur.
+  // Kullanıcı panelden JSON eklerse dosya Android'in uygulama verisi
+  // alanında kalıcı tutulur; JSON Kaldır düğmesi bu kaydı silip
+  // gömülü ilk arşive döndürür.
+
+  // ---------- State ----------
+  let folders = [];
+  let cards = [];
+  let meta = { folderSeq: 0, cardSeq: 0 }; // sıradaki katalog numaraları (artık archive.json içinde saklanır)
+  let editingId = null;
+  let formPhotos = [];
+  let currentView = 'folders'; // 'folders' | 'folder'
+  let currentFolderId = null;
+  let searchDebounce = null;
+  let hasUnsavedChanges = false;  // son yüklemeden bu yana elle yapılan değişiklik var mı?
+  let loadError = null;           // archive.json okunamadıysa kullanıcıya gösterilecek sade mesaj
+  let activeCardIntervals = [];   // kart önizlemelerindeki foto slaytı için aktif setInterval id'leri
+  const RENDER_STEP = 60;
+  let renderLimit = RENDER_STEP;
+  let lastRenderKey = '';
+  let activeQueryTerms = [];
+  const FOLDER_PALETTE = [
+    '#7C2D12', '#1D4ED8', '#047857', '#B91C1C', '#6D28D9', '#0F766E',
+    '#BE185D', '#4338CA', '#0369A1', '#A16207', '#166534', '#9F1239'
+  ];
+
+  // ---------- İkon seti (önceki emoji/unicode glif ikonların yerine, ince
+  // çizgili tutarlı SVG ikonlar; her yerde currentColor ile tema rengini alır) ----------
+  const ICONS = {
+    menu: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
+    home: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2 12 4.2l8.5 7"/><path d="M5.7 9.9v9.4a1 1 0 0 0 1 1H9.8v-6a1 1 0 0 1 1-1h2.4a1 1 0 0 1 1 1v6h3.1a1 1 0 0 0 1-1V9.9"/></svg>',
+    back: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10.4-10.4a2 2 0 0 0 0-2.83l-1.17-1.17a2 2 0 0 0-2.83 0L4 16v4Z"/><path d="M13.3 6.7l4 4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M10 11v6M14 11v6"/></svg>',
+    zoom: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.3" cy="10.3" r="6.1"/><line x1="15" y1="15" x2="19.5" y2="19.5"/><line x1="10.3" y1="7.7" x2="10.3" y2="12.9"/><line x1="7.7" y1="10.3" x2="12.9" y2="10.3"/></svg>',
+    chevronLeft: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>',
+    chevronRight: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    link: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15l6-6"/><path d="M13 5.5 15 3.6a3.4 3.4 0 0 1 4.8 4.8L17.9 10.3"/><path d="M11 18.5 9 20.4a3.4 3.4 0 0 1-4.8-4.8L6.1 13.7"/></svg>',
+    target: '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>'
+  };
+  function iconSpan(name, extraClass){
+    const span = document.createElement('span');
+    span.className = 'icn' + (extraClass ? ' ' + extraClass : '');
+    span.innerHTML = ICONS[name] || '';
+    return span;
+  }
+  function setIconLabel(btn, name, label){
+    btn.innerHTML = '';
+    btn.appendChild(iconSpan(name));
+    if (label) { const s = document.createElement('span'); s.textContent = label; btn.appendChild(s); }
+  }
+
+  // ---------- DOM refs ----------
+  const eyebrowLabel = document.getElementById('eyebrowLabel');
+  const pageTitle = document.getElementById('pageTitle');
+  const menuToggleBtn = document.getElementById('menuToggleBtn');
+  const sideScrim = document.getElementById('sideScrim');
+  const sideCloseBtn = document.getElementById('sideCloseBtn');
+  const reloadBtn = document.getElementById('reloadBtn');
+
+  const gridEl = document.getElementById('grid');
+  const loadMoreWrap = document.getElementById('loadMoreWrap');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  const emptyEl = document.getElementById('emptyState');
+  const searchInput = document.getElementById('searchInput');
+  const searchClearBtn = document.getElementById('searchClearBtn');
+  const countLabel = document.getElementById('countLabel');
+  const addBtn = document.getElementById('addBtn');
+  const backBtn = document.getElementById('backBtn');
+  const homeBtn = document.getElementById('homeBtn');
+  const newFolderBtn = document.getElementById('newFolderBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const importInput = document.getElementById('importInput');
+  const removeJsonBtn = document.getElementById('removeJsonBtn');
+
+  const formOverlay = document.getElementById('formOverlay');
+  const cardForm = document.getElementById('cardForm');
+  const formTitle = document.getElementById('formTitle');
+  const formCloseBtn = document.getElementById('formCloseBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+  const textInput = document.getElementById('textInput');
+  const linkInput = document.getElementById('linkInput');
+  const photoZone = document.getElementById('photoZone');
+  const photoInput = document.getElementById('photoInput');
+  const photosThumb = document.getElementById('photosThumb');
+
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailCloseBtn = document.getElementById('detailCloseBtn');
+  const detailDoneBtn = document.getElementById('detailDoneBtn');
+  const detailNo = document.getElementById('detailNo');
+  const detailFolderBadge = document.getElementById('detailFolderBadge');
+  const detailText = document.getElementById('detailText');
+  const detailPhotos = document.getElementById('detailPhotos');
+  const detailLinkWrap = document.getElementById('detailLinkWrap');
+  const detailLinkText = document.getElementById('detailLinkText');
+  const detailLinkBtn = document.getElementById('detailLinkBtn');
+  const detailEditBtn = document.getElementById('detailEditBtn');
+  const detailDeleteBtn = document.getElementById('detailDeleteBtn');
+
+  const lightboxOverlay = document.getElementById('imageLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+  const actionOverlay = document.getElementById('actionOverlay');
+  const actionTitle = document.getElementById('actionTitle');
+  const actionText = document.getElementById('actionText');
+  const actionInput = document.getElementById('actionInput');
+  const actionCancelBtn = document.getElementById('actionCancelBtn');
+  const actionOkBtn = document.getElementById('actionOkBtn');
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  // ---------- Sıra numaraları (artık meta objesinden, localStorage'dan DEĞİL) ----------
+  function nextSeq(){ meta.cardSeq = (meta.cardSeq || 0) + 1; return meta.cardSeq; }
+  function nextFolderSeq(){ meta.folderSeq = (meta.folderSeq || 0) + 1; return meta.folderSeq; }
+  function colorForSeq(seq){ return FOLDER_PALETTE[Math.abs((seq || 1) - 1) % FOLDER_PALETTE.length]; }
+  function hashText(text){
+    let hash = 0;
+    for (let i = 0; i < String(text || '').length; i++) hash = ((hash << 5) - hash + String(text).charCodeAt(i)) | 0;
+    return Math.abs(hash);
+  }
+  function colorForFolder(folder, index){
+    return FOLDER_PALETTE[hashText((folder && folder.id) || index) % FOLDER_PALETTE.length];
+  }
+  function assignFolderColors(){
+    const used = new Set();
+    folders.forEach((folder, index) => {
+      let paletteIndex = hashText((folder && folder.id) || index) % FOLDER_PALETTE.length;
+      if (folders.length <= FOLDER_PALETTE.length) {
+        while (used.has(paletteIndex)) paletteIndex = (paletteIndex + 1) % FOLDER_PALETTE.length;
+      }
+      used.add(paletteIndex);
+      folder.color = FOLDER_PALETTE[paletteIndex];
+    });
+  }
+  function makeId(){
+    return (crypto && crypto.randomUUID) ? crypto.randomUUID() : ('id-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+  }
+  // Elle yapılan her değişiklikten sonra mobilde otomatik kalıcı kayda yazılır.
+  let nativeSaveTimer = null;
+  function archivePayload(){
+    return {
+      meta: meta,
+      folders: folders,
+      cards: cards.map(({ _search, ...card }) => card)
+    };
+  }
+  function hasNativeArchive(){ return !!(window.ArchiveBridge && typeof window.ArchiveBridge.readArchive === 'function'); }
+  function updateJsonPanel(){
+    if (!removeJsonBtn) return;
+    removeJsonBtn.disabled = hasNativeArchive() && typeof window.ArchiveBridge.hasCustomArchive === 'function' ? !window.ArchiveBridge.hasCustomArchive() : false;
+  }
+  function saveNativeArchive(silent){
+    if (!hasNativeArchive() || typeof window.ArchiveBridge.saveArchive !== 'function') return false;
+    const ok = window.ArchiveBridge.saveArchive(JSON.stringify(archivePayload()));
+    if (ok) { hasUnsavedChanges = false; updateJsonPanel(); if (!silent) showToast('JSON uygulama içinde kaydedildi.'); }
+    else if (!silent) showToast('JSON kaydedilemedi.');
+    return ok;
+  }
+  function markUnsaved(){
+    hasUnsavedChanges = true;
+    if (hasNativeArchive()) {
+      clearTimeout(nativeSaveTimer);
+      nativeSaveTimer = setTimeout(() => saveNativeArchive(true), 250);
+    }
+  }
+
+  // ---------- Migration: folderId'si olmayan kartlar (eski/eksik veri) ----------
+  function migrateLegacyCards(){
+    const orphans = cards.filter(c => !c.folderId);
+    if (orphans.length === 0) return;
+    let general = folders.find(f => f.name === 'Genel');
+    if (!general) {
+      const seq = nextFolderSeq();
+      general = { id: makeId(), seq: seq, name: 'Genel', color: colorForSeq(seq), createdAt: Date.now() };
+      folders.push(general);
+    }
+    orphans.forEach(c => { c.folderId = general.id; });
+  }
+
+  // ---------- Toast ----------
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+  }
+
+  function openMenu(){ document.body.classList.add('menu-open'); }
+  function closeMenu(){ document.body.classList.remove('menu-open'); }
+
+  function openActionDialog(options){
+    return new Promise(resolve => {
+      actionTitle.textContent = options.title || '';
+      actionText.textContent = options.message || '';
+      actionInput.hidden = options.type !== 'input';
+      actionInput.value = options.value || '';
+      actionInput.placeholder = options.placeholder || '';
+      actionCancelBtn.textContent = options.cancelText || 'Vazgeç';
+      actionOkBtn.textContent = options.okText || 'Tamam';
+      actionOkBtn.classList.toggle('danger', !!options.danger);
+      actionOverlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      let done = false;
+      function finish(value){
+        if (done) return;
+        done = true;
+        actionOverlay.hidden = true;
+        document.body.style.overflow = '';
+        actionOkBtn.removeEventListener('click', onOk);
+        actionCancelBtn.removeEventListener('click', onCancel);
+        actionOverlay.removeEventListener('click', onOverlay);
+        actionInput.removeEventListener('keydown', onKey);
+        resolve(value);
+      }
+      function onOk(){ finish(options.type === 'input' ? actionInput.value : true); }
+      function onCancel(){ finish(options.type === 'input' ? null : false); }
+      function onOverlay(e){ if (e.target === actionOverlay) onCancel(); }
+      function onKey(e){ if (e.key === 'Enter') onOk(); if (e.key === 'Escape') onCancel(); }
+
+      actionOkBtn.addEventListener('click', onOk);
+      actionCancelBtn.addEventListener('click', onCancel);
+      actionOverlay.addEventListener('click', onOverlay);
+      actionInput.addEventListener('keydown', onKey);
+      if (options.type === 'input') setTimeout(() => actionInput.focus(), 80);
+    });
+  }
+
+  function appPrompt(title, value){
+    return openActionDialog({ type:'input', title:title, value:value || '', placeholder:'Klasör adı', okText:'Kaydet' });
+  }
+
+  function appConfirm(title, message, danger){
+    return openActionDialog({ type:'confirm', title:title, message:message, okText: danger ? 'Sil' : 'Tamam', danger:danger });
+  }
+
+  // ---------- Fuzzy / typo-tolerant search (fully local, no API) ----------
+  function normalizeTr(s){
+    return (s || '')
+      .toLocaleLowerCase('tr')
+      .replace(/ı/g, 'i')
+      .replace(/ş/g, 's')
+      .replace(/ğ/g, 'g')
+      .replace(/ü/g, 'u')
+      .replace(/ö/g, 'o')
+      .replace(/ç/g, 'c');
+  }
+  // Damerau-Levenshtein (optimal string alignment) mesafesi: normal ekle/sil/
+  // değiştir işlemlerine ek olarak BİTİŞİK iki harfin yer değiştirmesini
+  // (transposition) tek işlem sayar. Bu sayede "Clio" yerine "Cilo" gibi çok
+  // yaygın harf-yer-değiştirme yazım hatalarını, klasik Levenshtein'a göre
+  // çok daha isabetli yakalar (klasik yöntemde bu tür hatalar 2 hata sayılıp
+  // eşiği aşabiliyordu).
+  function levenshtein(a, b){
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = [];
+    for (let i = 0; i <= m; i++) { dp.push(new Array(n + 1)); dp[i][0] = i; }
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = (a[i - 1] === b[j - 1]) ? 0 : 1;
+        let best = Math.min(
+          dp[i - 1][j] + 1,
+          dp[i][j - 1] + 1,
+          dp[i - 1][j - 1] + cost
+        );
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          best = Math.min(best, dp[i - 2][j - 2] + 1);
+        }
+        dp[i][j] = best;
+      }
+    }
+    return dp[m][n];
+  }
+  function fuzzyThreshold(len){
+    if (len <= 3) return 0;
+    if (len <= 5) return 1;
+    if (len <= 8) return 2;
+    return Math.min(4, Math.floor(len / 4) + 1);
+  }
+
+  // ============================================================
+  // ARAÇ MARKA/MODEL ODAKLI FONETİK EŞLEŞTİRME
+  // ------------------------------------------------------------
+  // Aşağıdaki sözlük Türkiye'de sıkça karşılaşılan araç marka ve modellerini
+  // içerir. Amaç: kelimenin harfiyen doğru yazılmasını beklemeden, "Qashqai"
+  // yerine "Gasgai", "Peugeot" yerine "Pejo", "Volkswagen" yerine "Folksvagen"
+  // gibi OKUNUŞUNA göre (fonetik) yazılmış hâllerini de orijinal terimle
+  // eşleştirebilmek. carPhoneticKey() harfleri sıkça karıştırılan gruplara
+  // (q/g/k, w/v, b/p, d/t, ikiz harfler vb.) indirger; bu anahtar SADECE
+  // CAR_KEY_SET içindeki (yani bilinen bir araç terimine ait) anahtarlarla
+  // örtüştüğünde eşleşme sayılır — böylece genel (araç dışı) arama davranışı
+  // hiç etkilenmez, sadece bu konu üzerinde arama çok daha isabetli olur.
+  const CAR_DB = [
+    { brand:'Renault', variants:['reno'], models:['Clio','Megane','Symbol','Fluence','Talisman','Captur','Kadjar','Twingo','Laguna','Scenic','Kangoo','Toros','Broadway','Master','Trafic','Express'] },
+    { brand:'Fiat', variants:[], models:['Egea','Linea','Punto','Albea','Doblo','Fiorino','Tipo','Panda','Palio','Siena','Uno','Ducato','Marea'] },
+    { brand:'Tofas', variants:['tofaş'], models:['Şahin','Doğan','Kartal','Serçe'] },
+    { brand:'Toyota', variants:['tayota','toyata'], models:['Corolla','Yaris','Auris','Camry','Chr','Rav4','Hilux','Land Cruiser','Avensis','Prius','Verso'] },
+    { brand:'Hyundai', variants:['handay','hunday','hyunday','yundai','hundai'], models:['Accent','Elantra','Tucson','Santa Fe','Bayon','Kona','Getz','Starex'] },
+    { brand:'Kia', variants:[], models:['Rio','Ceed','Sportage','Picanto','Sorento','Stonic','Niro','Carens','Cerato'] },
+    { brand:'Nissan', variants:['nisan'], models:['Qashqai','Micra','Juke','X-Trail','Navara','Note','Almera','Primera','Pathfinder'] },
+    { brand:'Honda', variants:[], models:['Civic','City','Cr-V','Jazz','Accord'] },
+    { brand:'Opel', variants:[], models:['Corsa','Astra','Insignia','Mokka','Combo','Vectra','Meriva','Zafira'] },
+    { brand:'Volkswagen', variants:['folksvagen','volksvagen','wolksvagen','fw','wv'], models:['Golf','Polo','Passat','Jetta','Tiguan','Caddy','Transporter','Bora','Scirocco'] },
+    { brand:'Peugeot', variants:['pejo','pejio','pöjo','pejot'], models:['Partner','Boxer'] },
+    { brand:'Citroen', variants:['sitroen','sitröen','citroën'], models:['Berlingo','Xsara','Saxo','C-Elysee'] },
+    { brand:'Skoda', variants:['şkoda','iskoda'], models:['Fabia','Octavia','Superb','Rapid','Kodiaq','Karoq'] },
+    { brand:'Seat', variants:['siat'], models:['Ibiza','Leon','Toledo','Cordoba','Arona','Ateca'] },
+    { brand:'Dacia', variants:['dasya'], models:['Duster','Sandero','Logan','Dokker','Lodgy'] },
+    { brand:'Mercedes-Benz', variants:['mercedes','mersedes','mercedez','mersedez'], models:['Vito','Sprinter','Viano'] },
+    { brand:'Bmw', variants:['bemve','bimvi'], models:[] },
+    { brand:'Audi', variants:[], models:['A3','A4','A6','Q3','Q5','Q7','A5','Tt'] },
+    { brand:'Volvo', variants:[], models:['S60','Xc60','Xc90','V40','V60','S40'] },
+    { brand:'Suzuki', variants:['suziki'], models:['Swift','Vitara','Baleno','Jimny','Grand Vitara'] },
+    { brand:'Mitsubishi', variants:['mitsubisi','mitsibishi','mitshubishi'], models:['Lancer','Outlander','Asx','Pajero','Colt','Space Star'] },
+    { brand:'Mazda', variants:[], models:['Cx5','Cx3','Cx30'] },
+    { brand:'Subaru', variants:[], models:['Forester','Impreza','Outback'] },
+    { brand:'Chevrolet', variants:['sevrole','şevrole','shevrolet','chevrole'], models:['Aveo','Cruze','Spark','Captiva','Lacetti','Epica'] },
+    { brand:'Jeep', variants:['cip','jip'], models:['Renegade','Compass','Cherokee','Wrangler','Grand Cherokee'] },
+    { brand:'Land Rover', variants:['landrover'], models:['Discovery','Range Rover','Defender','Evoque','Freelander'] },
+    { brand:'Isuzu', variants:[], models:['D-Max'] },
+    { brand:'Iveco', variants:[], models:['Daily'] },
+    { brand:'Ssangyong', variants:['sangyong','şangyong'], models:['Korando','Tivoli','Actyon','Rexton'] },
+    { brand:'Lada', variants:[], models:['Niva','Granta'] },
+    { brand:'Togg', variants:['tog'], models:['T10X'] },
+    { brand:'Tesla', variants:[], models:['Model3','Model S','Model X','Model Y'] },
+    { brand:'Mg', variants:[], models:['Zs','Hs'] },
+    { brand:'Chery', variants:['çeri','cheri'], models:['Tiggo'] },
+    { brand:'Byd', variants:[], models:['Atto3','Han','Seal','Dolphin'] },
+    { brand:'Geely', variants:['jili'], models:['Emgrand','Coolray'] },
+    { brand:'Haval', variants:['havel'], models:['Jolion','H6'] },
+    { brand:'Alfa Romeo', variants:['alfaromeo'], models:['Giulia','Stelvio'] },
+    { brand:'Mini', variants:[], models:['Cooper','Countryman','Clubman'] },
+    { brand:'Porsche', variants:['porşe','porse'], models:['Cayenne','Macan','Panamera','Taycan'] },
+    { brand:'Lexus', variants:[], models:['Rx','Nx','Es','Is'] },
+    { brand:'Infiniti', variants:[], models:['Q50','Qx70'] },
+    { brand:'Jaguar', variants:['jagur'], models:['Xe','Xf','F-Pace'] },
+    { brand:'Cadillac', variants:[], models:['Escalade'] },
+    { brand:'Chrysler', variants:['krayzler'], models:['Voyager'] },
+    { brand:'Dodge', variants:['doç'], models:['Journey'] },
+    { brand:'Genesis', variants:[], models:['G70','G80'] },
+    { brand:'Cupra', variants:[], models:['Formentor'] },
+    { brand:'Ds', variants:[], models:['Ds3','Ds4','Ds7'] }
+  ];
+
+  // Bilinen okunuş/karıştırma kalıplarını (q<->k, w<->v, b<->p, d<->t, ikiz
+  // harfler vb.) tek bir "fonetik anahtar"a indirger. Girdinin ÖNCEDEN
+  // normalizeTr() ile normalize edilmiş olması beklenir.
+  function carPhoneticKey(normalized){
+    let s = normalized || '';
+    s = s.replace(/q/g, 'k');
+    s = s.replace(/x/g, 'ks');
+    s = s.replace(/w/g, 'v');
+    s = s.replace(/ph/g, 'f');
+    s = s.replace(/sh/g, 's');
+    s = s.replace(/ch/g, 'c');
+    s = s.replace(/j/g, 'c');
+    s = s.replace(/g/g, 'k');
+    s = s.replace(/b/g, 'p');
+    s = s.replace(/d/g, 't');
+    s = s.replace(/(.)\1+/g, '$1');
+    return s;
+  }
+
+  function buildCarKeySet(db){
+    const set = new Set();
+    const addToken = (raw) => {
+      if (!raw) return;
+      String(raw).split(/[^\p{L}\p{N}]+/u).filter(Boolean).forEach(tok => {
+        if (tok.length < 3 || /^\d+$/.test(tok)) return;
+        const key = carPhoneticKey(normalizeTr(tok));
+        if (key) set.add(key);
+      });
+    };
+    db.forEach(entry => {
+      addToken(entry.brand);
+      (entry.variants || []).forEach(addToken);
+      (entry.models || []).forEach(addToken);
+    });
+    return set;
+  }
+  const CAR_KEY_SET = buildCarKeySet(CAR_DB);
+
+  // Bazı marka isimlerinin okunuşa dayalı yazımı (örn. "Peugeot" -> "Pejo",
+  // "Chevrolet" -> "Sevrole") tek tek harf kuralıyla (carPhoneticKey) köprü
+  // kurulamayacak kadar düzensizdir (Fransızca/İngilizce okunuş, sessiz harf
+  // düşmesi vb.). Bu yüzden CAR_DB'de listelenen marka + bilinen varyantlar
+  // "eş anlamlı grup" olarak indekslenir: bir terim veya metindeki kelime bu
+  // grubun HERHANGİ bir üyesiyle (aynen ya da küçük bir yazım hatasıyla)
+  // eşleşiyorsa, aynı gruptaki diğer tüm üyelerle de eşleşmiş sayılır.
+  function buildBrandGroups(db){
+    const groups = [];
+    const tokenToGroups = new Map();
+    const addToken = (token, idx) => {
+      if (!tokenToGroups.has(token)) tokenToGroups.set(token, new Set());
+      tokenToGroups.get(token).add(idx);
+    };
+    db.forEach(entry => {
+      if (!entry.variants || entry.variants.length === 0) return;
+      const idx = groups.length;
+      const set = new Set();
+      const addRaw = (raw) => {
+        String(raw).split(/[^\p{L}\p{N}]+/u).filter(Boolean).forEach(tok => {
+          if (tok.length < 3) return;
+          const norm = normalizeTr(tok);
+          set.add(norm);
+          addToken(norm, idx);
+        });
+      };
+      addRaw(entry.brand);
+      entry.variants.forEach(addRaw);
+      groups.push(set);
+    });
+    return { tokenToGroups };
+  }
+  const BRAND_TOKEN_TO_GROUPS = buildBrandGroups(CAR_DB).tokenToGroups;
+
+  // Bir kelimenin (aynen ya da küçük bir yazım hatasıyla) hangi marka
+  // eşanlamlı gruplarına ait olabileceğini döndürür.
+  function resolveBrandGroups(normalizedWord){
+    const direct = BRAND_TOKEN_TO_GROUPS.get(normalizedWord);
+    if (direct) return direct;
+    const th = fuzzyThreshold(normalizedWord.length);
+    if (th === 0) return null;
+    let found = null;
+    for (const [tok, idxs] of BRAND_TOKEN_TO_GROUPS) {
+      if (Math.abs(tok.length - normalizedWord.length) > th) continue;
+      if (levenshtein(normalizedWord, tok) <= th) {
+        if (!found) found = new Set();
+        idxs.forEach(i => found.add(i));
+      }
+    }
+    return found;
+  }
+
+  function tokenizeText(text){
+    return normalizeTr(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  }
+
+  function buildCardSearchIndex(card){
+    const normText = normalizeTr(card.text || '');
+    const words = tokenizeText(card.text || '');
+    const uniqueWords = Array.from(new Set(words));
+    return {
+      normText,
+      words: uniqueWords,
+      wordSet: new Set(uniqueWords),
+      carKeys: new Set(uniqueWords.filter(w => w.length >= 3).map(w => carPhoneticKey(w)))
+    };
+  }
+
+  function rebuildSearchIndex(){
+    cards.forEach(card => { card._search = buildCardSearchIndex(card); });
+  }
+
+  function prepareQuery(query){
+    const terms = (query || '').trim().split(/\s+/).map(raw => {
+      const norm = normalizeTr(raw);
+      return {
+        raw,
+        norm,
+        isNumber: /^\d+$/.test(norm),
+        th: fuzzyThreshold(norm.length),
+        carKey: norm.length >= 3 ? carPhoneticKey(norm) : null,
+        groups: norm.length >= 3 ? resolveBrandGroups(norm) : null
+      };
+    }).filter(t => t.norm);
+    return {
+      raw: (query || '').trim(),
+      norm: normalizeTr(query || '').trim(),
+      terms
+    };
+  }
+
+  function scoreTerm(index, term){
+    if (!term.norm) return 0;
+    if (index.wordSet.has(term.norm)) return term.isNumber ? 150 : 120;
+    if (index.normText.includes(term.norm)) return term.isNumber ? 115 : 90;
+
+    let best = 0;
+    for (const w of index.words) {
+      if (term.isNumber && /^\d+$/.test(w)) continue;
+      if (w.includes(term.norm) || term.norm.includes(w)) best = Math.max(best, 62);
+      if (term.th > 0 && Math.abs(w.length - term.norm.length) <= term.th) {
+        const d = levenshtein(term.norm, w);
+        if (d <= term.th) best = Math.max(best, 58 - d * 10);
+      }
+      if (w.length >= 3 && term.groups) {
+        const wordGroups = resolveBrandGroups(w);
+        if (wordGroups) { for (const g of term.groups) if (wordGroups.has(g)) best = Math.max(best, 72); }
+      }
+    }
+    if (term.carKey && index.carKeys.has(term.carKey)) best = Math.max(best, 70);
+    return best;
+  }
+
+  // Bir kartın sorguya göre hem SIRALAMA puanını (bonuslar dahil, en alakalı
+  // en üstte olacak şekilde) hem de kullanıcıya gösterilecek normalize edilmiş
+  // "alaka yüzdesi"ni tek seferde hesaplar. Yüzde, her terimin alabileceği
+  // azami puana (tam kelime eşleşmesi) oranlanır; böylece 0-100 arasında
+  // sabit ve anlamlı kalır (sıralama bonusları yüzdeyi şişirmez).
+  function matchQuality(card, prepared){
+    const index = card._search || (card._search = buildCardSearchIndex(card));
+    if (prepared.terms.length === 0) {
+      return { score: 1, percent: 100, tier: 'exact', label: 'Tam eşleşme' };
+    }
+    let total = 0, baseMax = 0, allExact = true;
+    for (const term of prepared.terms) {
+      const cap = term.isNumber ? 150 : 120;
+      const s = scoreTerm(index, term);
+      if (s <= 0) return { score: 0, percent: 0, tier: 'none', label: '' };
+      if (s < cap) allExact = false;
+      total += s;
+      baseMax += cap;
+    }
+    const coverage = baseMax > 0 ? Math.min(1, total / baseMax) : 0;
+    const fullPhrase = !!prepared.norm && index.normText.includes(prepared.norm);
+    let bonus = 0;
+    if (fullPhrase) bonus += 180 + prepared.norm.length;
+    if (prepared.norm && index.normText.startsWith(prepared.norm)) bonus += 80;
+    const score = total + bonus;
+    const isExact = allExact && fullPhrase;
+    const percent = isExact ? 100 : Math.round(coverage * 100);
+    let tier;
+    if (isExact) tier = 'exact';
+    else if (percent >= 80) tier = 'high';
+    else if (percent >= 50) tier = 'mid';
+    else tier = 'low';
+    const label = isExact ? 'Tam eşleşme' : ('%' + percent + ' uyum');
+    return { score, percent, tier, label };
+  }
+
+  function termMatchesWord(word, term){
+    const nWord = normalizeTr(word);
+    if (!nWord || !term.norm) return false;
+    if (nWord === term.norm || nWord.includes(term.norm) || term.norm.includes(nWord)) return true;
+    if (term.isNumber || nWord.length < 3) return false;
+    if (term.th > 0 && Math.abs(nWord.length - term.norm.length) <= term.th && levenshtein(term.norm, nWord) <= term.th) return true;
+    if (term.carKey && carPhoneticKey(nWord) === term.carKey) return true;
+    if (term.groups) {
+      const wordGroups = resolveBrandGroups(nWord);
+      if (wordGroups) { for (const g of term.groups) if (wordGroups.has(g)) return true; }
+    }
+    return false;
+  }
+
+  function setHighlightedText(el, text){
+    el.textContent = '';
+    const terms = activeQueryTerms || [];
+    if (terms.length === 0) { el.textContent = text || ''; return; }
+    String(text || '').split(/(\s+|[^\p{L}\p{N}]+)/u).forEach(part => {
+      if (!part) return;
+      const node = terms.some(t => /[\p{L}\p{N}]/u.test(part) && termMatchesWord(part, t))
+        ? Object.assign(document.createElement('mark'), { className:'hit-mark', textContent:part })
+        : document.createTextNode(part);
+      el.appendChild(node);
+    });
+  }
+
+  // ---------- Image handling ----------
+  function compressImage(file, maxDim, quality){
+    maxDim = maxDim || 1600;
+    quality = quality || 0.82;
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width, height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function addImagesToForm(files){
+    for (const f of files) {
+      if (!f.type || !f.type.startsWith('image/')) continue;
+      try {
+        const src = await compressImage(f);
+        formPhotos.push(src);
+      } catch(err){ console.error('Görsel işlenemedi', err); }
+    }
+    renderPhotoThumbs();
+  }
+
+  function renderPhotoThumbs(){
+    photosThumb.innerHTML = '';
+    formPhotos.forEach((src, i) => {
+      const div = document.createElement('div');
+      div.className = 'thumb';
+      const img = document.createElement('img');
+      img.src = src; img.alt = 'Fotoğraf ' + (i + 1);
+      const rm = document.createElement('button');
+      rm.type = 'button'; rm.className = 'thumb-remove'; rm.setAttribute('aria-label', 'Kaldır'); rm.innerHTML = ICONS.close;
+      rm.addEventListener('click', () => { formPhotos.splice(i, 1); renderPhotoThumbs(); });
+      div.append(img, rm);
+      photosThumb.appendChild(div);
+    });
+  }
+
+  function setupDropzone(zoneEl, inputEl){
+    zoneEl.addEventListener('click', () => inputEl.click());
+    inputEl.addEventListener('change', async (e) => {
+      await addImagesToForm(Array.from(e.target.files));
+      inputEl.value = '';
+    });
+    zoneEl.addEventListener('dragover', (e) => { e.preventDefault(); zoneEl.classList.add('drag'); });
+    zoneEl.addEventListener('dragleave', () => zoneEl.classList.remove('drag'));
+    zoneEl.addEventListener('drop', async (e) => {
+      e.preventDefault(); zoneEl.classList.remove('drag');
+      await addImagesToForm(Array.from(e.dataTransfer.files));
+    });
+  }
+
+  // ---------- Link helper ----------
+  function openLink(link){
+    if (!link) return;
+    let url = link.trim();
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  // ---------- Toolbar / header state ----------
+  function updateToolbarVisibility(){
+    const inFolder = currentView === 'folder';
+    backBtn.hidden = false;
+    addBtn.hidden = !inFolder;
+    newFolderBtn.hidden = inFolder;
+    homeBtn.hidden = false;
+
+    if (inFolder) {
+      const folder = folders.find(f => f.id === currentFolderId);
+      pageTitle.textContent = folder ? folder.name : 'Gönderi Kütüphanesi';
+      eyebrowLabel.textContent = 'Klasör';
+      pageTitle.style.borderLeft = folder ? ('6px solid ' + folder.color) : 'none';
+      pageTitle.style.paddingLeft = folder ? '14px' : '0';
+    } else {
+      pageTitle.textContent = 'Gönderi Kütüphanesi';
+      eyebrowLabel.textContent = 'Kişisel Arşiv';
+      pageTitle.style.borderLeft = 'none';
+      pageTitle.style.paddingLeft = '0';
+    }
+  }
+
+  // ---------- Kart önizlemesi: büyük fotoğraf carousel'i ----------
+  // Karta fotoğraf eklenmişse büyük, edge-to-edge bir görsel şeridi gösterir.
+  // Birden fazla fotoğraf varsa: sol/sağ oklarla, sürükleyerek/kaydırarak
+  // (swipe) ve 3 saniyede bir otomatik olarak fotoğraflar arasında geçiş
+  // yapılır. Hiç fotoğraf yoksa hiçbir şey döndürülmez (önizlemede yer kaplamaz).
+  // Fotoğraf sayısı fark etmeksizin: bir büyüteç butonu VEYA fotoğrafın
+  // kendisine tıklamak, o an görünen fotoğrafın büyük/orijinal halini
+  // lightbox'ta açar; bu tıklama kartın link/detay açma davranışına ASLA
+  // sızmaz (kartın geri kalanına tıklamak eskisi gibi çalışmaya devam eder).
+  function buildCardMediaCarousel(card){
+    const photos = Array.isArray(card.photos) ? card.photos : [];
+    if (photos.length === 0) return null;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'card-media';
+
+    const track = document.createElement('div');
+    track.className = 'card-media-track';
+    photos.forEach((src, i) => {
+      const slide = document.createElement('div');
+      slide.className = 'card-media-slide';
+      const img = document.createElement('img');
+      img.src = src; img.alt = 'Fotoğraf ' + (i + 1); img.loading = (i === 0 ? 'eager' : 'lazy'); img.draggable = false;
+      slide.appendChild(img);
+      track.appendChild(slide);
+    });
+    wrap.appendChild(track);
+
+    let index = 0;      // o an gösterilen fotoğrafın indeksi (tek fotoğrafta hep 0)
+    let didSwipe = false;
+
+    // Büyüteç butonu: fotoğraf sayısı fark etmeksizin her zaman mevcut.
+    const zoomBtn = document.createElement('button');
+    zoomBtn.type = 'button'; zoomBtn.className = 'card-media-zoom';
+    zoomBtn.setAttribute('aria-label', 'Fotoğrafı büyüt');
+    zoomBtn.innerHTML = ICONS.zoom;
+    zoomBtn.addEventListener('click', (e) => { e.stopPropagation(); openImageLightbox(photos[index]); });
+    wrap.appendChild(zoomBtn);
+
+    if (photos.length > 1) {
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button'; prevBtn.className = 'card-media-nav prev';
+      prevBtn.setAttribute('aria-label', 'Önceki fotoğraf'); prevBtn.innerHTML = ICONS.chevronLeft;
+
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button'; nextBtn.className = 'card-media-nav next';
+      nextBtn.setAttribute('aria-label', 'Sonraki fotoğraf'); nextBtn.innerHTML = ICONS.chevronRight;
+
+      const dotsWrap = document.createElement('div');
+      dotsWrap.className = 'card-media-dots';
+      const dots = photos.map((_, i) => {
+        const dot = document.createElement('span');
+        dot.className = 'card-media-dot' + (i === 0 ? ' active' : '');
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      wrap.append(prevBtn, nextBtn, dotsWrap);
+
+      let timer = null;
+      function goTo(i){
+        index = ((i % photos.length) + photos.length) % photos.length;
+        track.style.transform = 'translateX(-' + (index * 100) + '%)';
+        dots.forEach((d, di) => d.classList.toggle('active', di === index));
+      }
+      function restartAutoplay(){
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => goTo(index + 1), 3000);
+        activeCardIntervals.push(timer);
+      }
+      function next(e){ if (e) e.stopPropagation(); goTo(index + 1); restartAutoplay(); }
+      function prev(e){ if (e) e.stopPropagation(); goTo(index - 1); restartAutoplay(); }
+
+      prevBtn.addEventListener('click', prev);
+      nextBtn.addEventListener('click', next);
+
+      // Sürükleyerek / parmakla kaydırarak geçiş (fare ve dokunmatik ortak).
+      let startX = null, dragging = false;
+      wrap.addEventListener('pointerdown', (e) => { startX = e.clientX; dragging = true; didSwipe = false; });
+      wrap.addEventListener('pointermove', (e) => {
+        if (!dragging || startX === null) return;
+        if (Math.abs(e.clientX - startX) > 10) didSwipe = true;
+      });
+      function endDrag(e){
+        if (!dragging) return;
+        dragging = false;
+        if (didSwipe) {
+          const endX = (e && e.clientX != null) ? e.clientX : startX;
+          const dx = endX - startX;
+          if (dx < 0) next(); else if (dx > 0) prev();
+        }
+        startX = null;
+      }
+      wrap.addEventListener('pointerup', endDrag);
+      wrap.addEventListener('pointercancel', () => { dragging = false; startX = null; });
+
+      restartAutoplay();
+    }
+
+    // Fotoğraf alanının geri kalanına (ok/büyüteç butonları hariç) tıklamak
+    // HER ZAMAN o anki fotoğrafı büyütür; kartın link/detay açma davranışına
+    // asla sızmaz. Kaydırma (swipe) sonrası oluşan sahte tıklama ise sadece
+    // bastırılır (büyütmeyi tetiklemez, tekrar kaydırmaya hazırlanır).
+    wrap.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (didSwipe) { didSwipe = false; return; }
+      openImageLightbox(photos[index]);
+    });
+
+    return wrap;
+  }
+
+  // ---------- Card element ----------
+  function cardEl(card, folder, relevance){
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.tabIndex = 0;
+    div.setAttribute('role', 'button');
+    div.setAttribute('aria-label', 'Kaydı görüntüle');
+
+    if (folder) {
+      div.classList.add('tagged', 'folder-toned');
+      div.style.setProperty('--folder-color', folder.color);
+    }
+
+    const fold = document.createElement('div');
+    fold.className = 'card-fold';
+
+    const head = document.createElement('div');
+    head.className = 'card-head';
+    const noSpan = document.createElement('span');
+    noSpan.className = 'card-no';
+    noSpan.textContent = 'NO. ' + String(card.seq).padStart(4, '0');
+    head.appendChild(noSpan);
+
+    const headRight = document.createElement('div');
+    headRight.className = 'card-head-right';
+    if (relevance && relevance.label) {
+      const relBadge = document.createElement('span');
+      relBadge.className = 'relevance-badge ' + relevance.tier;
+      if (relevance.tier === 'exact') relBadge.appendChild(iconSpan('target'));
+      const relLabel = document.createElement('span');
+      relLabel.textContent = relevance.label;
+      relBadge.appendChild(relLabel);
+      headRight.appendChild(relBadge);
+    }
+    if (folder) {
+      const badge = document.createElement('span');
+      badge.className = 'folder-badge';
+      badge.textContent = folder.name;
+      badge.title = 'Klasöre git: ' + folder.name;
+      badge.addEventListener('click', (e) => { e.stopPropagation(); openFolder(folder.id); });
+      headRight.appendChild(badge);
+    }
+    if (headRight.childNodes.length) head.appendChild(headRight);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+    setHighlightedText(body, card.text);
+
+    const metaRow = document.createElement('div');
+    metaRow.className = 'card-meta';
+    const photoCount = Array.isArray(card.photos) ? card.photos.length : 0;
+    if (photoCount > 0) {
+      const photoPill = document.createElement('span');
+      photoPill.className = 'meta-pill';
+      photoPill.textContent = photoCount + ' fotoğraf';
+      metaRow.appendChild(photoPill);
+    }
+
+    const foot = document.createElement('div');
+    foot.className = 'card-foot';
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button'; editBtn.className = 'cbtn'; editBtn.dataset.action = 'edit';
+    setIconLabel(editBtn, 'edit', 'Düzenle');
+
+    const div2 = document.createElement('span'); div2.className = 'divider';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'cbtn danger'; delBtn.dataset.action = 'delete';
+    setIconLabel(delBtn, 'trash', 'Sil');
+
+    foot.append(editBtn, div2, delBtn);
+    div.append(fold, head);
+    div.append(body);
+    if (metaRow.childNodes.length) div.append(metaRow);
+    div.append(foot);
+
+    // Karta tıklama/dokunma davranışı: link varsa doğrudan linke git,
+    // yoksa (eskisi gibi) detay panelini aç. Düzenle/Sil butonları hariç.
+    div.setAttribute('aria-label', card.link ? 'Linke git' : 'Kaydı görüntüle');
+    function primaryAction(){
+      if (card.link) openLink(card.link); else openDetail(card.id);
+    }
+    div.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (btn) {
+        e.stopPropagation();
+        const action = btn.dataset.action;
+        if (action === 'edit') openForm(card);
+        else if (action === 'delete') deleteCard(card.id);
+        return;
+      }
+      primaryAction();
+    });
+    div.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === div) { e.preventDefault(); primaryAction(); }
+    });
+
+    return div;
+  }
+
+  // ---------- Folder element ----------
+  function folderEl(folder, countOverride){
+    const count = typeof countOverride === 'number' ? countOverride : cards.filter(c => c.folderId === folder.id).length;
+    const div = document.createElement('div');
+    div.className = 'card folder-card folder-toned';
+    div.style.setProperty('--folder-color', folder.color);
+    div.tabIndex = 0;
+    div.setAttribute('role', 'button');
+    div.setAttribute('aria-label', 'Klasörü aç: ' + folder.name);
+
+    const bar = document.createElement('div'); bar.className = 'folder-bar';
+
+    const head = document.createElement('div'); head.className = 'card-head';
+    const no = document.createElement('span'); no.className = 'card-no';
+    no.textContent = 'KLASÖR NO. ' + String(folder.seq).padStart(2, '0');
+    head.appendChild(no);
+
+    const name = document.createElement('div'); name.className = 'folder-name'; name.textContent = folder.name;
+    const sub = document.createElement('div'); sub.className = 'folder-count'; sub.textContent = count + ' kayıt';
+
+    const foot = document.createElement('div'); foot.className = 'card-foot';
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button'; renameBtn.className = 'cbtn'; renameBtn.dataset.action = 'rename';
+    setIconLabel(renameBtn, 'edit', 'Yeniden Adlandır');
+    const divv = document.createElement('span'); divv.className = 'divider';
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'cbtn danger'; delBtn.dataset.action = 'delete';
+    setIconLabel(delBtn, 'trash', 'Sil');
+    foot.append(renameBtn, divv, delBtn);
+
+    div.append(bar, head, name, sub, foot);
+
+    div.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (btn) {
+        e.stopPropagation();
+        if (btn.dataset.action === 'rename') renameFolder(folder.id);
+        else if (btn.dataset.action === 'delete') deleteFolder(folder.id);
+        return;
+      }
+      openFolder(folder.id);
+    });
+    div.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target === div) { e.preventDefault(); openFolder(folder.id); }
+    });
+
+    return div;
+  }
+
+  // ---------- Render dispatch ----------
+  function renderCurrentView(){
+    updateToolbarVisibility();
+    const query = searchInput.value;
+    const renderKey = currentView + '|' + (currentFolderId || '') + '|' + (query || '').trim();
+    if (renderKey !== lastRenderKey) {
+      renderLimit = RENDER_STEP;
+      lastRenderKey = renderKey;
+    }
+    if (query && query.trim()) {
+      renderSearchResults(query);
+    } else if (currentView === 'folder') {
+      renderFolderCards(currentFolderId);
+    } else {
+      renderFolders();
+    }
+  }
+
+  // Grid'i yeniden çizmeden önce çağrılır: hem DOM'u temizler hem de önceki
+  // kartların foto-carousel'lerine ait otomatik-slayt interval'larını
+  // durdurur (aksi halde ekrandan kaldırılmış kartların zamanlayıcıları
+  // arka planda çalışmaya devam edip birikirdi).
+  function clearGrid(){
+    activeCardIntervals.forEach(id => clearInterval(id));
+    activeCardIntervals = [];
+    gridEl.innerHTML = '';
+    loadMoreWrap.hidden = true;
+  }
+
+  function renderLimitedCards(list, folderResolver, relevanceMap){
+    const visible = list.slice(0, renderLimit);
+    const frag = document.createDocumentFragment();
+    visible.forEach(c => frag.appendChild(cardEl(c, folderResolver ? folderResolver(c) : null, relevanceMap ? relevanceMap.get(c.id) : null)));
+    gridEl.appendChild(frag);
+    loadMoreWrap.hidden = list.length <= renderLimit;
+    if (!loadMoreWrap.hidden) {
+      const remaining = list.length - renderLimit;
+      loadMoreBtn.textContent = 'Daha fazla göster (' + remaining + ')';
+    }
+  }
+
+  function renderFolders(){
+    activeQueryTerms = [];
+    clearGrid();
+    countLabel.textContent = folders.length + ' klasör';
+    if (folders.length === 0) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = loadError || 'Henüz klasör yok. İlk klasörünü oluştur.';
+      return;
+    }
+    emptyEl.hidden = true;
+    const counts = new Map();
+    cards.forEach(c => counts.set(c.folderId, (counts.get(c.folderId) || 0) + 1));
+    const frag = document.createDocumentFragment();
+    folders.slice().sort((a, b) => a.seq - b.seq).forEach(f => frag.appendChild(folderEl(f, counts.get(f.id) || 0)));
+    gridEl.appendChild(frag);
+  }
+
+  function renderFolderCards(folderId){
+    activeQueryTerms = [];
+    const list = cards.filter(c => c.folderId === folderId).sort((a, b) => b.seq - a.seq);
+    clearGrid();
+    countLabel.textContent = list.length + ' kayıt';
+    if (list.length === 0) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = 'Bu klasörde henüz kayıt yok. İlk kaydını ekle.';
+      return;
+    }
+    emptyEl.hidden = true;
+    const folder = folders.find(f => f.id === folderId) || null;
+    renderLimitedCards(list, () => folder);
+  }
+
+  function renderSearchResults(query){
+    const prepared = prepareQuery(query);
+    activeQueryTerms = prepared.terms;
+    const scored = cards
+      .map(c => ({ card:c, q:matchQuality(c, prepared) }))
+      .filter(item => item.q.score > 0)
+      // En alakalı / birebir aynı sonuç en üstte; puanı eşit olanlarda en yeni kayıt önce gelir.
+      .sort((a, b) => (b.q.score - a.q.score) || (b.card.seq - a.card.seq));
+    clearGrid();
+    const matches = scored.map(item => item.card);
+    const relevanceMap = new Map(scored.map(item => [item.card.id, item.q]));
+    const folderCountInvolved = new Set(matches.map(c => c.folderId)).size;
+    countLabel.textContent = matches.length + ' sonuç · ' + folderCountInvolved + ' klasörde';
+    if (matches.length === 0) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = 'Aramayla eşleşen kayıt bulunamadı.';
+      return;
+    }
+    emptyEl.hidden = true;
+    const folderMap = new Map(folders.map(f => [f.id, f]));
+    renderLimitedCards(matches, c => folderMap.get(c.folderId) || null, relevanceMap);
+  }
+
+  // ---------- Folder navigation & CRUD ----------
+  function openFolder(id){
+    currentView = 'folder';
+    currentFolderId = id;
+    searchInput.value = '';
+    searchClearBtn.hidden = true;
+    renderLimit = RENDER_STEP;
+    lastRenderKey = '';
+    renderCurrentView();
+  }
+
+  function goHome(){
+    currentView = 'folders';
+    currentFolderId = null;
+    searchInput.value = '';
+    searchClearBtn.hidden = true;
+    renderLimit = RENDER_STEP;
+    lastRenderKey = '';
+    renderCurrentView();
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+  async function renameFolder(id){
+    const folder = folders.find(f => f.id === id);
+    if (!folder) return;
+    const name = await appPrompt('Klasör adını düzenle', folder.name);
+    if (name === null) return;
+    const trimmed = name.trim();
+    if (!trimmed) { showToast('Klasör adı boş olamaz.'); return; }
+    folder.name = trimmed;
+    markUnsaved();
+    renderCurrentView();
+    showToast('Klasör adı güncellendi.');
+  }
+  async function deleteFolder(id){
+    const folder = folders.find(f => f.id === id);
+    if (!folder) return;
+    const count = cards.filter(c => c.folderId === id).length;
+    const msg = count > 0
+      ? '"' + folder.name + '" klasörünü ve içindeki ' + count + ' kaydı kalıcı olarak silmek istediğinize emin misiniz?'
+      : '"' + folder.name + '" klasörünü silmek istediğinize emin misiniz?';
+    if (!await appConfirm('Klasörü sil', msg, true)) return;
+    folders = folders.filter(f => f.id !== id);
+    cards = cards.filter(c => c.folderId !== id);
+    markUnsaved();
+    if (currentFolderId === id) { currentView = 'folders'; currentFolderId = null; renderLimit = RENDER_STEP; lastRenderKey = ''; }
+    renderCurrentView();
+    showToast('Klasör silindi.');
+  }
+
+  newFolderBtn.addEventListener('click', async () => {
+    closeMenu();
+    const name = await appPrompt('Yeni klasör', '');
+    if (name === null) return;
+    const trimmed = name.trim();
+    if (!trimmed) { showToast('Klasör adı boş olamaz.'); return; }
+    const seq = nextFolderSeq();
+    folders.push({ id: makeId(), seq: seq, name: trimmed, color: colorForSeq(seq), createdAt: Date.now() });
+    assignFolderColors();
+    markUnsaved();
+    renderCurrentView();
+    showToast('Klasör oluşturuldu.');
+  });
+  backBtn.addEventListener('click', () => {
+    closeMenu();
+    if (searchInput.value.trim()) {
+      searchInput.value = '';
+      searchClearBtn.hidden = true;
+      renderLimit = RENDER_STEP;
+      renderCurrentView();
+      return;
+    }
+    if (currentView === 'folder') goHome();
+    else window.scrollTo({ top:0, behavior:'smooth' });
+  });
+  homeBtn.addEventListener('click', () => { closeMenu(); goHome(); });
+
+  // ---------- Form modal (card) ----------
+  function openForm(card){
+    editingId = card ? card.id : null;
+    formTitle.textContent = card ? 'Kaydı Düzenle' : 'Yeni Kayıt';
+    textInput.value = card ? card.text : '';
+    linkInput.value = card ? (card.link || '') : '';
+    formPhotos = card && Array.isArray(card.photos) ? card.photos.slice() : [];
+    renderPhotoThumbs();
+    formOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeForm(){
+    formOverlay.hidden = true;
+    document.body.style.overflow = '';
+    editingId = null;
+    cardForm.reset();
+    formPhotos = [];
+  }
+
+  cardForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = textInput.value.trim();
+    if (!text) { textInput.focus(); showToast('Gönderi metni boş olamaz.'); return; }
+    const link = linkInput.value.trim();
+
+    if (editingId) {
+      const card = cards.find(c => c.id === editingId);
+      if (card) {
+        card.text = text;
+        card.link = link;
+        card.photos = formPhotos.slice();
+        card.updatedAt = Date.now();
+        card._search = buildCardSearchIndex(card);
+      }
+    } else {
+      const folderId = currentFolderId || (folders[0] && folders[0].id);
+      if (!folderId) { showToast('Önce bir klasör oluştur.'); return; }
+      cards.push({
+        id: makeId(),
+        seq: nextSeq(),
+        folderId: folderId,
+        text: text,
+        link: link,
+        photos: formPhotos.slice(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        // Work / Facebook meta alanları: elle oluşturulan kartlarda boş varsayılanla
+        // başlar. Arayüzde hiçbir yerde gösterilmez, sadece archive.json içinde saklanır.
+        facebookPostId: '',
+        groupId: '',
+        groupName: '',
+        author: '',
+        postDate: '',
+        savedAt: '',
+        hash: '',
+        tags: []
+      });
+      cards[cards.length - 1]._search = buildCardSearchIndex(cards[cards.length - 1]);
+    }
+    markUnsaved();
+    closeForm();
+    renderCurrentView();
+    showToast(hasNativeArchive() ? 'Kaydedildi.' : 'Kaydedildi. Yedek için Kaydet düğmesini kullanabilirsin.');
+  });
+
+  // ---------- Detail modal ----------
+  function openDetail(id){
+    const card = cards.find(c => c.id === id);
+    if (!card) return;
+
+    detailNo.textContent = 'NO. ' + String(card.seq).padStart(4, '0');
+    detailText.textContent = card.text;
+    detailOverlay.dataset.id = id;
+    detailOverlay.dataset.folderId = card.folderId || '';
+
+    const folder = folders.find(f => f.id === card.folderId);
+    if (folder) {
+      detailFolderBadge.hidden = false;
+      detailFolderBadge.textContent = folder.name;
+      detailFolderBadge.style.background = folder.color;
+    } else {
+      detailFolderBadge.hidden = true;
+    }
+
+    detailPhotos.innerHTML = '';
+    if (card.photos && card.photos.length) {
+      card.photos.forEach((src, i) => {
+        const img = document.createElement('img');
+        img.src = src; img.alt = 'Fotoğraf ' + (i + 1); img.className = 'gallery-img'; img.dataset.src = src;
+        detailPhotos.appendChild(img);
+      });
+    } else {
+      const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Fotoğraf eklenmedi.';
+      detailPhotos.appendChild(p);
+    }
+
+    if (card.link) {
+      detailLinkWrap.hidden = false;
+      detailLinkText.textContent = card.link;
+    } else {
+      detailLinkWrap.hidden = true;
+    }
+
+    detailOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDetail(){
+    detailOverlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  // ---------- Fotoğraf lightbox'ı (büyütülmüş/orijinal görsel) ----------
+  // Hem kart önizlemesindeki fotoğraflar hem de detay panelindeki galeri
+  // buradan tek bir ortak, büyük/orijinal boyutlu görsel penceresi açar
+  // (yeni sekme yerine uygulama içinde kalan bir gösterim).
+  function openImageLightbox(src){
+    if (!src) return;
+    lightboxImg.src = src;
+    lightboxOverlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeImageLightbox(){
+    lightboxOverlay.hidden = true;
+    lightboxImg.src = '';
+    document.body.style.overflow = '';
+  }
+  lightboxCloseBtn.addEventListener('click', closeImageLightbox);
+  lightboxOverlay.addEventListener('click', (e) => { if (e.target === lightboxOverlay) closeImageLightbox(); });
+
+  detailPhotos.addEventListener('click', (e) => {
+    const img = e.target.closest('img'); if (img) openImageLightbox(img.dataset.src);
+  });
+  detailLinkBtn.addEventListener('click', () => {
+    const card = cards.find(c => c.id === detailOverlay.dataset.id);
+    if (card) openLink(card.link);
+  });
+  detailFolderBadge.addEventListener('click', () => {
+    const fid = detailOverlay.dataset.folderId;
+    if (!fid) return;
+    closeDetail();
+    openFolder(fid);
+  });
+  detailEditBtn.addEventListener('click', () => {
+    const card = cards.find(c => c.id === detailOverlay.dataset.id);
+    closeDetail();
+    if (card) openForm(card);
+  });
+  detailDeleteBtn.addEventListener('click', () => {
+    deleteCard(detailOverlay.dataset.id);
+  });
+
+  // ---------- Delete card ----------
+  async function deleteCard(id){
+    if (!await appConfirm('Kaydı sil', 'Bu kaydı silmek istediğine emin misin? Bu işlem geri alınamaz.', true)) return;
+    cards = cards.filter(c => c.id !== id);
+    markUnsaved();
+    if (!detailOverlay.hidden && detailOverlay.dataset.id === id) closeDetail();
+    renderCurrentView();
+    showToast('Kayıt silindi.');
+  }
+
+  // ---------- JSON kaydet / yedekle ----------
+  exportBtn.addEventListener('click', () => {
+    closeMenu();
+    if (saveNativeArchive(false)) return;
+    const payload = archivePayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'archive.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    hasUnsavedChanges = false;
+    showToast('archive.json indirildi.');
+  });
+
+  // ---------- JSON ekle (= mevcut arşivi seçilen JSON ile değiştirir) ----------
+  importInput.addEventListener('change', (e) => {
+    closeMenu();
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        const normalized = normalizeArchiveData(data);
+        applyArchiveData(normalized);
+        saveNativeArchive(true);
+        showToast(normalized.cards.length + ' kayıtlık JSON uygulamaya eklendi.');
+      } catch(err) {
+        showToast('JSON eklenemedi: dosya geçersiz.');
+      }
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- JSON yükleme ----------
+  // Yüklenen veriyi uygulamaya uygular ve ekranı yeniden çizer.
+  function normalizeArchiveData(data){
+    if (!data || typeof data !== 'object') throw new Error('Beklenen biçimde değil');
+    if (Array.isArray(data)) return { meta: {}, folders: [], cards: data };
+    if (!Array.isArray(data.folders) || !Array.isArray(data.cards)) throw new Error('Beklenen biçimde değil');
+    return { meta: data.meta || {}, folders: data.folders, cards: data.cards };
+  }
+
+  function applyArchiveData(data){
+    data = normalizeArchiveData(data);
+    folders = Array.isArray(data.folders) ? data.folders : [];
+    cards = Array.isArray(data.cards) ? data.cards : [];
+    meta = (data.meta && typeof data.meta === 'object') ? data.meta : {};
+    if (typeof meta.folderSeq !== 'number') meta.folderSeq = folders.reduce((m, f) => Math.max(m, f.seq || 0), 0);
+    if (typeof meta.cardSeq !== 'number') meta.cardSeq = cards.reduce((m, c) => Math.max(m, c.seq || 0), 0);
+
+    migrateLegacyCards();
+    assignFolderColors();
+    rebuildSearchIndex();
+
+    currentView = 'folders';
+    currentFolderId = null;
+    searchInput.value = '';
+    searchClearBtn.hidden = true;
+    renderLimit = RENDER_STEP;
+    lastRenderKey = '';
+
+    hasUnsavedChanges = false;
+    loadError = null;
+
+    renderCurrentView();
+  }
+
+  // Kayıtlı JSON varsa onu, yoksa uygulamaya gömülü ilk arşivi okur.
+  async function loadArchive(){
+    try {
+      let data;
+      if (hasNativeArchive()) {
+        data = JSON.parse(window.ArchiveBridge.readArchive());
+      } else {
+        const res = await fetch('archive.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        data = await res.json();
+      }
+      applyArchiveData(data);
+      updateJsonPanel();
+    } catch(err) {
+      loadError = 'JSON okunamadı. "Yenile" ile tekrar dene.';
+      folders = [];
+      cards = [];
+      renderCurrentView();
+    }
+  }
+
+  reloadBtn.addEventListener('click', async () => {
+    closeMenu();
+    if (hasUnsavedChanges && !await appConfirm('Yeniden yükle', 'Kaydedilmemiş değişiklikler var. Yeniden yüklensin mi?', false)) return;
+    loadArchive();
+  });
+
+  removeJsonBtn.addEventListener('click', async () => {
+    closeMenu();
+    if (!hasNativeArchive()) return;
+    if (!await appConfirm('JSON kaldır', 'Eklenen JSON kaldırılsın ve uygulamanın gömülü ilk verisine dönülsün mü?', true)) return;
+    window.ArchiveBridge.clearArchive();
+    loadArchive();
+    showToast('Eklenen JSON kaldırıldı.');
+  });
+
+  // Sayfadan ayrılırken kaydedilmemiş elle-yapılan değişiklik varsa uyar
+  // (tarayıcının kendi native onay penceresi — tasarıma hiçbir etkisi yok).
+  window.addEventListener('beforeunload', (e) => {
+    if (hasUnsavedChanges) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  // ---------- Wire up ----------
+  setupDropzone(photoZone, photoInput);
+
+  loadMoreBtn.addEventListener('click', () => {
+    renderLimit += RENDER_STEP;
+    renderCurrentView();
+  });
+
+  searchInput.addEventListener('input', () => {
+    searchClearBtn.hidden = !searchInput.value;
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => {
+      renderLimit = RENDER_STEP;
+      renderCurrentView();
+    }, 220);
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && searchInput.value) {
+      searchInput.value = '';
+      searchClearBtn.hidden = true;
+      searchClearBtn.hidden = true;
+      renderLimit = RENDER_STEP;
+      renderCurrentView();
+    }
+  });
+  searchClearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchClearBtn.hidden = true;
+    searchClearBtn.hidden = true;
+    searchInput.focus();
+    renderLimit = RENDER_STEP;
+    renderCurrentView();
+  });
+
+  menuToggleBtn.addEventListener('click', openMenu);
+  sideCloseBtn.addEventListener('click', closeMenu);
+  sideScrim.addEventListener('click', closeMenu);
+
+  addBtn.addEventListener('click', () => { closeMenu(); openForm(null); });
+  cancelBtn.addEventListener('click', closeForm);
+  formCloseBtn.addEventListener('click', closeForm);
+  formOverlay.addEventListener('click', (e) => { if (e.target === formOverlay) closeForm(); });
+
+  detailCloseBtn.addEventListener('click', closeDetail);
+  detailDoneBtn.addEventListener('click', closeDetail);
+  detailOverlay.addEventListener('click', (e) => { if (e.target === detailOverlay) closeDetail(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (document.body.classList.contains('menu-open')) closeMenu();
+      else if (!lightboxOverlay.hidden) closeImageLightbox();
+      else if (!formOverlay.hidden) closeForm();
+      else if (!detailOverlay.hidden) closeDetail();
+    }
+  });
+  document.addEventListener('contextmenu', (e) => {
+    if (!e.target.closest('input, textarea')) e.preventDefault();
+  });
+
+  window.handleAndroidBack = function(){
+    if (document.body.classList.contains('menu-open')) { closeMenu(); return true; }
+    if (!actionOverlay.hidden) { actionCancelBtn.click(); return true; }
+    if (!lightboxOverlay.hidden) { closeImageLightbox(); return true; }
+    if (!formOverlay.hidden) { closeForm(); return true; }
+    if (!detailOverlay.hidden) { closeDetail(); return true; }
+    if (searchInput.value.trim()) {
+      searchInput.value = '';
+      searchClearBtn.hidden = true;
+      renderLimit = RENDER_STEP;
+      renderCurrentView();
+      return true;
+    }
+    if (currentView === 'folder') {
+      goHome();
+      return true;
+    }
+    return false;
+  };
+
+  // ---------- Init ----------
+  updateJsonPanel();
+  loadArchive();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Zemin: uygulamanin koyu arsiv rengi -->
+    <path android:fillColor="#0E1118" android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Kart govdesi -->
+    <path android:fillColor="#1B2130"
+        android:pathData="M30,20H78A10,10 0 0 1 88,30V78A10,10 0 0 1 78,88H30A10,10 0 0 1 20,78V30A10,10 0 0 1 30,20Z" />
+
+    <!-- Kart cercevesi: altin vurgu -->
+    <path android:strokeColor="#C7A667" android:strokeWidth="2"
+        android:pathData="M30,20H78A10,10 0 0 1 88,30V78A10,10 0 0 1 78,88H30A10,10 0 0 1 20,78V30A10,10 0 0 1 30,20Z" />
+
+    <!-- Kivrik kose (uygulama icindeki kart tasarimiyla ayni motif) -->
+    <path android:fillColor="#C7A667" android:pathData="M74,20H88V34Z" />
+
+    <!-- Metin satirlari -->
+    <path android:fillColor="#F3EEDF" android:pathData="M31,37h38v5h-38z" />
+    <path android:fillColor="#F3EEDF" android:pathData="M31,49h38v5h-38z" />
+    <path android:fillColor="#F3EEDF" android:pathData="M31,61h24v5h-24z" />
+
+    <!-- Arama buyuteci rozeti -->
+    <path android:fillColor="#0E1118" android:pathData="M76,74m-11,0a11,11 0 1,0 22,0a11,11 0 1,0 -22,0" />
+    <path android:strokeColor="#E8C77E" android:strokeWidth="5"
+        android:pathData="M76,74m-8,0a8,8 0 1,0 16,0a8,8 0 1,0 -16,0" />
+    <path android:strokeColor="#E8C77E" android:strokeWidth="6" android:strokeLineCap="round"
+        android:pathData="M83,81L92,90" />
+</vector>
